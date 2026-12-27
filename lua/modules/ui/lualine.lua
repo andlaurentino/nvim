@@ -14,6 +14,25 @@ local clients_lsp = function()
 	return '🧪 ' .. table.concat(c, '|')
 end
 
+-- Load the colorscheme-derived "auto" theme and clear the middle section's
+-- background. Lualine builds the separator (arrow) highlights from the theme
+-- itself, so the transparency has to live here, not in a later :hi override.
+local transparent_auto_theme = function()
+	-- The outer arrows blend into StatusLine, so it must be cleared before
+	-- lualine reads it (this runs on every setup, including ColorScheme reloads).
+	for _, group in ipairs({ "StatusLine", "StatusLineNC" }) do
+		vim.api.nvim_set_hl(0, group, { bg = "NONE", ctermbg = "NONE" })
+	end
+
+	local theme = require("lualine.utils.loader").load_theme("auto")
+	for _, mode in pairs(theme) do
+		if type(mode) == "table" and mode.c then
+			mode.c.bg = "None"
+		end
+	end
+	return theme
+end
+
 -- █          
 
 return {
@@ -22,7 +41,7 @@ return {
 	opts = {
 		options = {
 			icons_enabled = true,
-			theme = "auto",
+			theme = transparent_auto_theme,
 			component_separators = '',
 			section_separators = { left = '', right = '' },
 			disabled_filetypes = {
@@ -84,12 +103,6 @@ return {
 			"StatusLineNC",
 			"TabLineFill",
 			"TabLine",
-			"lualine_c_normal",
-			"lualine_c_insert",
-			"lualine_c_visual",
-			"lualine_c_replace",
-			"lualine_c_command",
-			"lualine_c_inactive",
 		})
 		hl.apply_transparent()
 	end
