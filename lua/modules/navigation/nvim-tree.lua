@@ -11,6 +11,17 @@ local function my_on_attach(bufnr)
 	-- custom mappings
 	vim.keymap.set("n", "h", api.node.navigate.parent_close, opts "Open")
 	vim.keymap.set("n", "l", api.node.open.edit, opts "Close Directory")
+
+	-- Open the toggle terminal in the directory of the node under the cursor
+	vim.keymap.set("n", "<C-t>", function()
+		local node = api.tree.get_node_under_cursor()
+		local dir = vim.fn.getcwd()
+		if node and node.absolute_path then
+			dir = node.type == "directory" and node.absolute_path
+				or vim.fn.fnamemodify(node.absolute_path, ":h")
+		end
+		require("toggleterm").toggle(1, nil, dir)
+	end, opts "Open terminal here")
 end
 
 return {
